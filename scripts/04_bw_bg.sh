@@ -11,7 +11,7 @@ set -eo pipefail
 #
 # Inputs (from 03_align_spikein.sh):
 #   - 03_align_<assembly>/*.<assembly>.mapq30.bam
-#   - 05_spikein/spikein_normalization.tsv  (scaleFactor = min E. coli / E. coli)
+#   - 05_spikein/spikein_normalization.tsv  (scaleFactor = 10000 / E. coli)
 #
 # Outputs:
 #   - 07_bigwig/<SAMPLE>.<assembly>.spikeNorm.bw
