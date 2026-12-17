@@ -5,8 +5,7 @@ set -eo pipefail
 # 07_consensus.sh
 #
 # Consensus peaks: regions found in at least consensus_min_replicates
-# replicates (config.json, default 2), for each group + target and each
-# peak set:
+# replicates (config.json, default 2), for each group + target and each peak set:
 #   - MACS3 per-replicate peaks   (08_peaks_macs3/*_peaks.bed; pooled peaks not used)
 #   - SEACR, each mode/threshold  (09_peaks_seacr/*_SEACR_<mode>.<threshold>.bed)
 # Method: each replicate's peaks are labelled with the replicate number, pooled,
@@ -19,6 +18,9 @@ set -eo pipefail
 #   - <GENOTYPE>_<TARGET>_<set>.consensus_anno.txt  HOMER annotation
 #   - consensus_summary.tsv                         per set: replicates, merged regions,
 #                                                   consensus regions, regions in all replicates
+#   - frip.tsv                                      per replicate peak file: % of the sample's
+#                                                   fragments (MAPQ30, < fragment_max_size)
+#                                                   overlapping its peaks (FRiP)
 #
 # Usage: zsh scripts/07_consensus.sh [config.json]
 # Requires: cutrun conda env, HOMER with the genome for <assembly> installed
@@ -35,6 +37,7 @@ load_config "$CONFIG_FILE"
 [[ -d "$ENV_CUTRUN" ]] || { echo "ERROR: conda env not found: $ENV_CUTRUN"; exit 1; }
 eval "$("${ENV_CUTRUN%/envs/*}/bin/conda" shell.zsh hook)"
 conda activate "$ENV_CUTRUN"
+detect_threads
 
 export PATH="$HOMER_BIN:$HOMER_CPP:$PATH"
 command -v annotatePeaks.pl &>/dev/null || { echo "ERROR: annotatePeaks.pl not found in $HOMER_BIN"; exit 1; }
@@ -68,6 +71,12 @@ done
 
 echo -e "group_target\tpeak_set\tn_replicates\tmerged_regions\tconsensus_regions\tin_all_replicates" > "$SUMMARY"
 
+# FRiP: fragment BEDs are made once per sample, reused across peak sets, and removed at the end
+FRIP="$CONSENSUS_DIR/frip.tsv"
+FRAG_TMP="$CONSENSUS_DIR/fragments.tmp"
+mkdir -p "$FRAG_TMP"
+echo -e "sample\tpeak_set\tn_peaks\tfragments_in_peaks\ttotal_fragments\tfrip_pct" > "$FRIP"
+
 # Genotype_target groups, from the MAPQ30 BAM names
 for GT in $(for B in "$ALIGN_SPECIES"/*.$SPEC_GEN.mapq30.bam; do basename "$B" | cut -d'_' -f1,2; done | sort -u); do
     TARGET=${GT#*_}
@@ -78,6 +87,26 @@ for GT in $(for B in "$ALIGN_SPECIES"/*.$SPEC_GEN.mapq30.bam; do basename "$B" |
         # Replicate peak files for this group and set (pooled MACS3 peaks excluded)
         FILES=( "${SET_DIRS[$i]}"/${GT}_*${SET_SUFFIXES[$i]}(N) )
         FILES=( ${FILES:#*_pooled_*} )
+
+        for F in "${FILES[@]}"; do
+            S=${${F:t}%${SET_SUFFIXES[$i]}}
+            FRAGS="$FRAG_TMP/$S.fragments.bed"
+            if [[ ! -s "$FRAGS" ]]; then
+                samtools sort -n -@ $THREADS "$ALIGN_SPECIES/$S.$SPEC_GEN.mapq30.bam" \
+                | bedtools bamtobed -bedpe -i stdin \
+                | awk -v maxfrag="$PARAM_FRAG_MAX" 'BEGIN{OFS="\t"} $1==$4 && $6-$2 < maxfrag {print $1, $2, $6}' \
+                > "$FRAGS"
+            fi
+            N_TOT=$(wc -l < "$FRAGS" | tr -d ' ')
+            N_PEAKS=$(wc -l < "$F" | tr -d ' ')
+            if (( N_PEAKS > 0 )); then
+                N_IN=$(cut -f1-3 "$F" | bedtools intersect -u -a "$FRAGS" -b stdin | wc -l | tr -d ' ')
+            else
+                N_IN=0
+            fi
+            awk -v s="$S" -v l="$LABEL" -v p="$N_PEAKS" -v n="$N_IN" -v t="$N_TOT" \
+                'BEGIN{printf "%s\t%s\t%s\t%s\t%s\t%.2f\n", s, l, p, n, t, (t > 0 ? 100 * n / t : 0)}' >> "$FRIP"
+        done
 
         if (( ${#FILES} < PARAM_MIN_REP )); then
             echo "$GT $LABEL: ${#FILES} replicate file(s), fewer than $PARAM_MIN_REP; skipped."
@@ -111,8 +140,12 @@ for GT in $(for B in "$ALIGN_SPECIES"/*.$SPEC_GEN.mapq30.bam; do basename "$B" |
     done
 done
 
+rm -rf "$FRAG_TMP"
+
 echo
 cat "$SUMMARY"
+echo
+cat "$FRIP"
 echo
 echo "Next: scripts/08_motifs.sh (HOMER motif analysis of the consensus sets)."
 echo "=== 07_consensus.sh COMPLETE ==="
