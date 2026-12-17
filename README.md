@@ -9,6 +9,17 @@ A modular pipeline for CUT&RUN (Cleavage Under Targets & Release Using Nuclease)
 - **Genome**: GRCm38/mm10
 - **Sequencing**: PE50, Illumina TruSeq adapters
 
+Download the test data from the v0.1.0 release into your project's input folder:
+```bash
+mkdir -p <project_dir>/01_inputs
+cd <project_dir>/01_inputs
+for s in test_H3K4me3_1_S3_L001 test_H3K4me3_2_S4_L001 test_IgG_1_S1_L001 test_IgG_2_S2_L001 test_Rxra_1_S5_L001 test_Rxra_2_S6_L001; do
+  for r in R1 R2; do
+    curl -L -O https://github.com/hhoxie24/CUT-RUN_GudasLab/releases/download/v0.1.0/${s}_${r}_001.fastq.gz
+  done
+done
+```
+
 ## Pipeline Overview
 
 ```
