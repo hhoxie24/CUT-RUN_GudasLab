@@ -134,7 +134,7 @@ cp config.json.example config.json
 
 Edit `config.json`. Main settings:
 
-| Setting | What it is |
+| Setting | Description |
 | --- | --- |
 | `project_dir` | Folder for inputs and all outputs (keep it outside the repository folder) |
 | `input_dir` | Subfolder of `project_dir` holding the FASTQs or `.tar` archives (default `01_inputs`) |
@@ -230,7 +230,7 @@ Duplicates are marked but kept. MNase cuts at preferred positions, so identical 
 
 ### Spike-in normalization (script 03, step 2)
 
-Scale factor = C / (uniquely aligned E. coli read pairs), with C = the smallest E. coli count in the run, so that sample has a factor of 1. Applied to raw coverage, this makes signal proportional to target reads per spike-in read and removes the effect of sequencing depth. This form (a constant divided by spike-in counts) is the one used in the Henikoff lab spike-in calibration and nf-core/cutandrun. Spike-in factors are only comparable within a run in which the same amount of E. coli DNA was added to every reaction.
+Scale factor = C / (uniquely aligned E. coli read pairs), with C = 10000. This form (a constant divided by spike-in counts) is the one used in the Henikoff lab spike-in calibration. Spike-in factors are only comparable within a run in which the same amount of E. coli DNA was added to every reaction.
 
 ### SEACR (scripts 04–05)
 
@@ -262,7 +262,7 @@ bedtools getfasta -fi reference.fa -bed regions.bed -fo output.fa
 
 ### K-MetStat barcode QC (optional)
 
-`kmetstat_counts.R` reads each FASTQ once and counts exact matches to the 32 EpiCypher SNAP-CUTANA K-MetStat Panel barcodes in R1 and R2. Run it after 03. It writes per-barcode counts and two summaries. Per PTM (A + B barcodes, R1 + R2): % of all barcode reads in the sample (EpiCypher’s normalization for IgG) and % of the antibody’s own PTM (EpiCypher considers an antibody specific when every off-target PTM is under 20%). Per sample: barcode reads (R1 + R2) as % of uniquely aligned reads from 03 (two per aligned pair, as in EpiCypher’s analysis template) (EpiCypher’s target range is 1–10%). Script adapted from EpiCypher’s (<https://www.epicypher.com/wp-content/uploads/2025/05/SNAP-CUTANA_K-MetStat_Panel_ShellScript.sh_.zip>).
+`kmetstat_counts.R` reads each FASTQ once and counts exact matches to the 32 EpiCypher SNAP-CUTANA K-MetStat Panel barcodes in R1 and R2. Run it after 03. It writes per-barcode counts and two summaries. Per PTM (A + B barcodes, R1 + R2): % of all barcode reads in the sample (EpiCypher’s normalization for IgG) and % of the antibody’s own PTM (EpiCypher considers an antibody specific when every off-target PTM is under 20%). Per sample: barcode reads (R1 + R2) as % of uniquely aligned reads from 03 (two per aligned pair, as in EpiCypher’s analysis template) (EpiCypher’s target range is 1–10%). Script adapted from EpiCypher’s (<https://www.epicypher.com/wp-content/uploads/2025/05/SNAP-CUTANA_K-MetStat_Panel_ShellScript.sh_.zip>; B. Venters, updated 10/2021).
 
 ## Conda Environment
 
