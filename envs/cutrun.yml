@@ -3,7 +3,7 @@
 #   conda env create -f envs/cutrun.yml
 # Then put the environment's full path (from `conda env list`) in config.json -> conda_env.
 # samtools is pinned to 1.24 because deeptools 4.0.0 requires htslib 1.24.
-# wget is used by HOMER's installer (configureHomer.pl); macOS does not include it.
+# wget is used by HOMER's installer (configureHomer.pl); macOS does not automatically ship it.
 # r-base supplies Rscript for Picard's insert-size histogram, SEACR and the K-MetStat script.
 name: cutrun
 channels:
