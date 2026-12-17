@@ -222,7 +222,7 @@ zsh scripts/Optional/SNAP_KMetStat_counts.sh
 
 ### Alignment (script 03)
 
-`--end-to-end --very-sensitive --dovetail --no-mixed --no-discordant -I 10 -X 700`. After trimming, reads should not contain adapter sequence, so local alignment (soft-clipping) is not needed. `--dovetail` is needed for CUT&RUN because fragments shorter than the read length produce mates that extend past each other. The same settings are used for the E. coli spike-in alignment.
+`--end-to-end --very-sensitive --dovetail --no-mixed --no-discordant -I 10 -X 700`. After trimming, reads should not contain adapter sequence, so local alignment (soft-clipping) is not needed. `--dovetail` is needed for CUT&RUN because fragments shorter than the read length produce mates that extend past each other. The E. coli spike-in alignment uses --no-overlap --no-dovetail instead of --dovetail (Zheng, Ahmad & Henikoff 2020).
 
 ### Duplicates (scripts 03–05)
 
@@ -230,7 +230,7 @@ Duplicates are marked but kept. MNase cuts at preferred positions, so identical 
 
 ### Spike-in normalization (script 03, step 2)
 
-Scale factor = C / (uniquely aligned E. coli read pairs), with C = 10000. This form (a constant divided by spike-in counts) is the one used in the Henikoff lab spike-in calibration. Spike-in factors are only comparable within a run in which the same amount of E. coli DNA was added to every reaction.
+Scale factor S = 10,000 / (uniquely aligned E. coli read pairs); spike-in coverage = raw coverage × S (Zheng, Ahmad & Henikoff 2020). Spike-in factors are only comparable within a run in which the same amount of E. coli DNA was added to every reaction.
 
 ### SEACR (scripts 04–05)
 
@@ -250,7 +250,7 @@ Fragments overlapping blacklisted regions are removed before the SEACR bedGraphs
 
 ### Consensus peaks (script 07)
 
-For each target and each peak set (MACS3 per replicate, each SEACR mode/threshold), replicate peaks are merged with `bedtools merge` and a region is kept if peaks from at least `consensus_min_replicates` replicates overlap it. Overlapping peaks are joined, so a consensus region spans all of its overlapping replicate peaks.
+For each target and each peak set (MACS3 per replicate, each SEACR mode/threshold), replicate peaks are merged with `bedtools merge` and a region is kept if peaks from at least `consensus_min_replicates` replicates overlap it. Overlapping peaks are joined, so a consensus region spans all of its overlapping replicate peaks. 07 also records  the % of that sample's fragments overlapping its peaks (FRiP).
 
 ### Motifs (script 08)
 
@@ -308,6 +308,7 @@ Code refactoring, documentation and review were assisted by Claude Opus 5.5 (Ant
 - Meers MP, Bryson TD, Henikoff JG, Henikoff S. Improved CUT&RUN chromatin profiling tools. eLife. 2019;8:e46314. https://doi.org/10.7554/eLife.46314
 - Amemiya HM, Kundaje A, Boyle AP. The ENCODE Blacklist: identification of problematic regions of the genome. Sci Rep. 2019;9:9354. https://doi.org/10.1038/s41598-019-45839-z
 - EpiCypher SNAP-CUTANA K-MetStat Panel, catalog no. 19-1002. https://www.epicypher.com/19-1002
+- Zheng Y, Ahmad K, Henikoff S. CUT&Tag Data Processing and Analysis Tutorial. protocols.io. 2020. https://dx.doi.org/10.17504/protocols.io.bjk2kkye
 
 **Software**
 
