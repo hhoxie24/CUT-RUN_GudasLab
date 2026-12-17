@@ -183,7 +183,7 @@ for R1 in *_R1_001.fastq.gz; do
         echo "[Ecoli] BAM exists for $SAMPLE, skipping E. coli alignment."
     else
     bowtie2 \
-        --end-to-end --very-sensitive --dovetail \
+        --end-to-end --very-sensitive --no-overlap --no-dovetail \
         --no-mixed --no-discordant --phred33 -I 10 -X "$PARAM_MAX_INSERT" \
         -x "$BT2_ECOLI" \
         -1 "$TRIM_R1" \
@@ -252,18 +252,15 @@ if not rows:
     print("No rows found in spikein_counts_raw.tsv", file=sys.stderr)
     sys.exit(1)
 
-# Spike-in calibration: S = C / E. coli reads, applied to raw coverage (cancels sequencing depth).
-# C = smallest E. coli count, so that sample keeps S = 1.0.
+# Spike-in calibration (Zheng, Ahmad & Henikoff 2020): S = C / E. coli reads, C = 10000
 if any(r[2] == 0 for r in rows):
     print("ERROR: a sample has zero E. coli reads; cannot calibrate.", file=sys.stderr)
     sys.exit(1)
 
-min_ecoli = min(r[2] for r in rows)
-
 with open(out_path, "w") as out:
     out.write("sample\ttarget_unique\tecoli_unique\tspike_fraction\tscaleFactor\n")
     for sample, target_u, ecoli_u, frac in rows:
-        sf = min_ecoli / ecoli_u
+        sf = 10000 / ecoli_u
         out.write(f"{sample}\t{target_u}\t{ecoli_u}\t{frac:.6g}\t{sf:.6g}\n")
 EOF
 
