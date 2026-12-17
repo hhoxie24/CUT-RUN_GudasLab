@@ -1,0 +1,25 @@
+# Conda environment for the CUT&RUN pipeline (all scripts).
+# Create with any conda installation (miniforge, miniconda, Anaconda):
+#   conda env create -f envs/cutrun.yml
+# Then put the environment's full path (from `conda env list`) in config.json -> conda_env.
+# samtools is pinned to 1.24 because deeptools 4.0.0 requires htslib 1.24.
+# wget is used by HOMER's installer (configureHomer.pl); macOS does not automatically ship it.
+# r-base supplies Rscript for Picard's insert-size histogram, SEACR and the K-MetStat script.
+name: cutrun
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - python=3.12
+  - bowtie2=2.5.5
+  - samtools=1.24
+  - bedtools=2.31.1
+  - picard=3.5.0
+  - openjdk=17
+  - trim-galore=2.7.0
+  - macs3=3.1.0
+  - multiqc=1.35
+  - deeptools=4.0.0
+  - r-base=4.6.2
+  - wget

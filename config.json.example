@@ -1,39 +1,48 @@
 {
-    "_comment": "CUT&RUN pipeline configuration. Edit paths below for your system.",
+    "_comment": "CUT&RUN pipeline configuration. Copy to config.json (repository root) and edit paths for your system. config.json is not tracked by git.",
 
-    "project_dir": "/Users/helenhoxie/RARG_2026/CNR_HH7843",
-    "fastq_dir": "02_fastq",
+    "project_dir": "/path/to/project",
+    "input_dir": "01_inputs",
 
     "genome": {
         "assembly": "mm10",
-        "bowtie2_index_mm10": "/Users/helenhoxie/data/genomes/GRCm38/4DN_Bowtie2Index/mm10_no_alt_analysis_set_ENCODE.fasta",
-        "bowtie2_index_ecoli": "/Users/helenhoxie/data/genomes/Escherichia_coli_K_12_MG1655/NCBI/2001-10-15/Sequence/Bowtie2Index/genome"
+        "bowtie2_index": "/path/to/genomes/mm10/Bowtie2Index/genome",
+        "bowtie2_index_ecoli": "/path/to/genomes/Escherichia_coli_K_12_MG1655/Bowtie2Index/genome",
+        "blacklist": "/path/to/mm10-blacklist.v2.bed.gz"
     },
 
     "tools": {
-        "homer_bin": "/Users/helenhoxie/Homer/bin",
-        "homer_cpp": "/Users/helenhoxie/Homer/cpp",
-        "seacr_script": "/Users/helenhoxie/HH7750_CNR/SEACR_1.3.sh"
+        "homer_bin": "/path/to/Homer/bin",
+        "homer_cpp": "/path/to/Homer/cpp",
+        "seacr_script": "/path/to/SEACR_1.3.sh"
     },
 
-    "conda_envs": {
-        "alignment": "CNR",
-        "deeptools": "DEEPTOOLS"
-    },
+    "conda_env": "/path/to/conda/envs/cutrun",
 
     "parameters": {
         "bowtie2_max_insert": 700,
         "mapq_threshold": 30,
         "fragment_max_size": 1000,
-        "bigwig_bin_size": 10,
         "trim_galore_cores": 4,
-        "seacr_mode": "non",
-        "seacr_threshold": "stringent"
+        "bigwig_bin_size": 10,
+        "bigwig_center_targets": "RARg RXRa",
+        "seacr_modes": "norm non",
+        "seacr_thresholds": "stringent relaxed",
+        "macs3_narrow_targets": "H3K4me3 RARg RXRa",
+        "macs3_broad_targets": "H3K27me3",
+        "consensus_min_replicates": 2,
+        "homer_motif_targets": "RARg RXRa",
+        "homer_motif_size": 200,
+        "homer_motif_denovo": true,
+        "kmetstat_targets": "H3K27me3 H3K4me3 IgG"
+    },
+
+    "cleanup": {
+        "remove_tar_after_extract": false
     },
 
     "samples": {
-        "_comment": "Sample metadata. target must match the second field in filenames (e.g., WT_H3K27me3_1 -> target=H3K27me3). IgG samples are auto-detected as controls.",
-        "targets": ["H3K27me3", "H3K4me3", "RARg", "RXRa"],
+        "_comment": "FASTQs (or .tar archives of them) go in <project_dir>/<input_dir>. Sample names must be <group>_<target>_<replicate>_..., e.g. WT_RARg_1_S4_L001_R1_001.fastq.gz. Each target is paired with the control of the same group and replicate. bigwig_center_targets: targets whose BigWigs use --centerReads (TFs). MACS3 runs narrow or broad peak calling per target; targets in neither list are skipped by MACS3. homer_motif_targets: targets whose consensus peaks get HOMER motif analysis (empty = all targets).",
         "control": "IgG"
     }
 }
