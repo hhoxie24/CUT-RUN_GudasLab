@@ -117,7 +117,7 @@ for MODE in "${SEACR_MODES[@]}"; do
 
         for THR in "${SEACR_THRESHOLDS[@]}"; do
             if [[ -e "$OUT_PREFIX.$THR.bed" ]]; then echo "Exists, skipping: $OUT_PREFIX.$THR.bed"; continue; fi
-            bash "$SEACR_SCRIPT" "$BG" "$CTRL_BG" "$MODE" "$THR" "$OUT_PREFIX"
+            LC_ALL=C bash "$SEACR_SCRIPT" "$BG" "$CTRL_BG" "$MODE" "$THR" "$OUT_PREFIX"
         done
 
         echo
